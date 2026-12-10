@@ -1,7 +1,7 @@
 {
   "name": "LazyGym",
   "short_name": "LazyGym",
-  "description": "Giáo án gym tự tăng tạ, tự bù khi hụt mục tiêu, calo theo ngày tập và ngày nghỉ.",
+  "description": "Chọn bài phòng tập có, chọn nhóm cơ hôm nay, app xếp bài và nhớ mức tạ.",
   "lang": "vi",
   "start_url": "./",
   "scope": "./",
