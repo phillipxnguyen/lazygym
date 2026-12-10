@@ -1,6 +1,6 @@
 # LazyGym
 
-Ứng dụng tập gym chạy trên trình duyệt, tối ưu cho iPhone. Lười cũng được: app lo phần nhớ và tính toán.
+Ứng dụng tập gym chạy trên trình duyệt, tối ưu cho iPhone. Lười cũng được: app nhớ bài và mức tạ giúp bạn.
 
 **Mở app:** https://phillipxnguyen.github.io/lazygym/
 
@@ -10,24 +10,18 @@
 2. Bấm **Chia sẻ** → **Thêm vào MH chính** → **Thêm**.
 3. Mở từ biểu tượng LazyGym trên màn hình chính. App chạy toàn màn hình, dùng được cả khi mất mạng.
 
-## Tính năng
+## Cách dùng
 
-- **Giáo án tự tạo** theo mục tiêu, kinh nghiệm, số buổi mỗi tuần và dụng cụ. Có sẵn giáo án VIFIT 4 buổi.
-- **Gym cơ bản (mặc định):** chỉ cần 5 món có ở hầu hết phòng gym: tạ đòn + giàn squat, ghế chỉnh dốc, tạ đơn, máy cáp (kéo xô, kéo ngồi), xà đơn/xà kép. Đủ 53 bài cho cả 10 nhóm cơ. Bài cần máy chuyên dụng (leg press, đá đùi, móc đùi, máy đẩy ngực/vai, Smith, thanh hex) tự đổi sang bài tương đương; chọn "Gym đủ máy" để dùng lại. Ngoài ra có chế độ "Tạ đơn ở nhà" và "Không dụng cụ".
-- **Tự tăng tạ:** làm đủ mọi set ở mức rep cao nhất thì buổi sau tăng tạ. Hụt rep 2 buổi liền thì giảm khoảng 10%.
-- **Tự bù khi hụt mục tiêu:** buổi trước thiếu set thì buổi sau cộng thêm (tối đa 4). Hôm qua thiếu bước chân thì hôm nay mục tiêu tăng thêm.
-- **Hỏi cảm giác:** trước buổi tập (Mệt / Bình thường / Sung sức) và sau buổi tập (độ khó). App chỉnh số set theo câu trả lời.
-- **Chu kỳ 4 tuần:** 3 tuần tăng dần, tuần thứ 4 deload.
-- **Lỡ buổi không mất bài:** lịch dời sang ngày tập kế tiếp, giữ đúng thứ tự giáo án.
-- **Khi tập:** ghi set một chạm, đồng hồ nghỉ tự chạy, xem kết quả lần trước, tính bánh tạ cần lắp mỗi bên, đổi bài khi máy bận.
-- **Ăn uống:** calo và macro (Katch-McArdle hoặc Mifflin-St Jeor), ngày tập ăn nhiều hơn ngày nghỉ, ghi nhanh món Việt. Mỗi thứ Hai calo tự chỉnh theo xu hướng cân nặng.
-- **Tiến bộ:** khối lượng nâng theo tuần, biểu đồ cân nặng, kỷ lục 1RM ước tính, check-in tuần.
-- **Ảnh minh họa thật:** chạm vào bài bất kỳ là thấy ảnh người tập thật chuyển qua lại giữa tư thế bắt đầu và kết thúc, kèm nhịp lên xuống, nút xem chậm và chạm để dừng. Ảnh nằm sẵn trong app (WebP, khoảng 14 KB mỗi ảnh), xem một lần là dùng được khi mất mạng. Nếu ảnh chưa tải được thì app hiện hình động vẽ bằng code thay vào.
-- **Học:** 9 bài học ngắn và thư viện 60 bài tập có hình động, hướng dẫn và lỗi thường gặp. Có điểm kinh nghiệm (XP) và 6 cấp từ Tân binh tới Chuyên nghiệp.
+App chỉ làm một việc: nhắc bạn hôm nay tập bài gì và lần trước nâng bao nhiêu kg. Quen bài rồi thì không cần app nữa.
+
+1. **Phòng tập (làm một lần):** danh sách 125 bài, chia theo nhóm cơ, có ảnh. Bỏ tick những bài phòng tập của bạn không có. Có nút bật/tắt nhanh theo dụng cụ (tạ đòn, tạ đơn, máy cáp, máy chuyên dụng, xà, không dụng cụ).
+2. **Tập:** chọn nhanh Đẩy / Kéo / Chân / Thân trên / Toàn thân, hoặc chạm từng nhóm cơ (Ngực, Lưng, Vai, Tay trước, Tay sau, Đùi trước, Mông · đùi sau, Bắp chân, Bụng). App xếp bài từ những bài bạn có. Không muốn tập nhóm nào thì bỏ chọn, đổi nhóm khác lúc nào cũng được; set đã tập vẫn giữ nguyên.
+3. **Trong buổi tập:** mỗi bài có ảnh, số set × rep, mức tạ lần trước. Chạm ô số để đánh dấu set xong (đồng hồ nghỉ tự chạy). **Đổi bài** khi máy bận hoặc không thích; nếu phòng tập không có bài đó thì bấm "Phòng tập không có bài này". Thêm, bớt bài và set tùy ý.
+4. **Xong buổi:** lưu vào Lịch sử. Lần sau app gợi ý nhóm lâu nhất chưa tập và ưu tiên đúng những bài bạn đã chọn lần trước.
 
 ## Dữ liệu
 
-Mọi dữ liệu nằm trong trình duyệt của máy đang dùng, không gửi lên máy chủ nào. Vào **Hồ sơ → Tải bản sao lưu** mỗi tuần. Khi đổi máy, dùng **Khôi phục** để nạp lại file sao lưu.
+Mọi dữ liệu nằm trong trình duyệt của máy đang dùng, không gửi lên máy chủ nào. Vào **Phòng tập → Tải bản sao lưu** nếu muốn giữ dữ liệu. Khi đổi máy, dùng **Khôi phục** để nạp lại file sao lưu.
 
 ## Cấu trúc
 
@@ -41,4 +35,4 @@ Mọi dữ liệu nằm trong trình duyệt của máy đang dùng, không gử
 
 Ảnh bài tập lấy từ [Free Exercise DB](https://github.com/yuhonas/free-exercise-db), phát hành public domain (Unlicense).
 
-Khi sửa `index.html` hoặc thêm file, tăng số trong `CACHE` ở `sw.js` (ví dụ `lazygym-v2`) để máy người dùng tải bản mới.
+Khi sửa `index.html` hoặc thêm file, tăng số trong `CACHE` ở `sw.js` (ví dụ `lazygym-v6`) để máy người dùng tải bản mới.
