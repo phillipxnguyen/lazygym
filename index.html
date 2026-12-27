@@ -94,6 +94,8 @@ h3{font-size:16px;font-weight:700}
 .kg input:focus{outline:none}
 .kg span{font-size:12px;color:var(--muted);font-weight:700;margin-right:6px}
 .dots{display:flex;gap:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 .btn{font-size:16px;letter-spacing:.03em}
 .dot.next{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
 .ssg{display:flex;flex-direction:column;gap:8px;padding:10px 8px 8px;border-radius:22px;border:1.5px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:var(--accent-soft)}
 .ssg-h{display:flex;flex-direction:column;gap:2px;padding:0 4px 2px;font-size:13px}
@@ -176,6 +178,11 @@ const EXL=[
 ["incline_db_fly","Ép ngực dốc tạ đơn","chest","fly","db",0,0,0,["Ghế dốc 30°, khuỷu hơi cong","Mở tay tới khi ngực căng rồi ôm lên"],["Hạ quá sâu đau vai"]],
 ["low_cable_fly","Ép ngực cáp từ dưới lên","chest","fly","cable",0,0,0,["Ròng rọc thấp, kéo tay lên ngang ngực trên"],["Gập khuỷu thành động tác cuốn"]],
 ["dip","Dip (xà kép / máy hỗ trợ)","chest","dip","bar",1,1,0,["Nghiêng người nhẹ về trước để vào ngực","Hạ tới khi vai ngang khuỷu"],["Hạ quá sâu đau vai"]],
+["incline_cable_fly","Ép ngực cáp trên ghế dốc","chest","fly","cable",0,0,0,["Ghế dốc 30°, đặt giữa hai ròng rọc thấp","Khuỷu hơi cong, mở tay xuống tới khi ngực căng","Ép hai tay gặp nhau trên ngực trên"],["Gập khuỷu thành động tác đẩy"]],
+["neutral_db_press","Đẩy ngực tạ đơn tay trung lập","chest","press","db",1,0,0,["Lòng bàn tay hướng vào nhau, khuỷu sát thân","Hạ tạ chạm ngực, đẩy thẳng lên","Nhẹ cho vai, hợp người hay đau vai"],["Khuỷu bung rộng"]],
+["incline_pushup","Hít đất tay chống ghế","chest","press","bw",1,1,0,["Tay chống mép ghế, thân thẳng một đường","Hạ ngực chạm mép ghế, đẩy lên","Ghế càng thấp càng khó"],["Võng hông"]],
+["decline_pushup","Hít đất chân trên ghế","chest","incline","bw",1,1,0,["Mũi chân gác ghế, tay rộng hơn vai","Hạ ngực trên gần sàn","Tập ngực trên và vai trước"],["Võng hông","Hạ không đủ sâu"]],
+["single_cable_cross","Ép ngực cáp 1 tay","chest","fly","cable",0,0,0,["Đứng nghiêng, một tay cầm cáp ngang vai","Kéo tay chéo qua trước ngực, siết 1 giây","Mở về chậm tới khi ngực căng"],["Xoay người lấy đà"]],
 ["lat_pulldown","Lat pulldown","back","vpull","cable",1,0,0,["Ngực hướng lên thanh","Kéo khuỷu xuống túi quần","Không ngả quá 15°"],["Kéo ra sau gáy","Đung đưa người"]],
 ["pullup","Pull-up","back","vpull","bar",1,1,0,["Treo thẳng tay, kéo ngực lên xà","Hạ chậm có kiểm soát"],["Đung đưa lấy đà","Không duỗi hết tay"]],
 ["wide_pulldown","Lat pulldown tay rộng","back","vpull","cable",1,0,0,["Cầm rộng hơn vai, kéo về ngực trên"],["Dùng tay thay vì lưng"]],
@@ -200,6 +207,13 @@ const EXL=[
 ["hyperext","Gập lưng ghế La Mã","back","hinge","other",0,0,0,["Hông tựa đệm, gập người xuống","Lên tới khi thân thẳng, siết mông"],["Ưỡn quá mức ở đỉnh"]],
 ["straight_pulldown","Kéo cáp tay thẳng","back","pullover","cable",0,0,0,["Ròng rọc cao, tay gần thẳng","Kéo thanh xuống đùi bằng xô"],["Gập khuỷu thành pushdown"]],
 ["db_pullover","Pullover tạ đơn","back","pullover","db",0,0,0,["Nằm ngang ghế, hai tay giữ một tạ","Hạ tạ ra sau đầu, kéo về bằng xô"],["Gập khuỷu quá nhiều"]],
+["meadows_row","Chèo landmine 1 tay","back","row","bb",1,0,0,["Đứng ngang đầu thanh đòn, một tay cầm sát đĩa","Lưng thẳng, kéo khuỷu về hông","Hạ chậm để xô được kéo giãn"],["Xoay thân để kéo","Giật tạ"]],
+["vbar_pulldown","Kéo xô tay chữ V","back","vpull","cable",1,0,0,["Dùng tay cầm chữ V, ngả người nhẹ","Kéo tay cầm về ngực trên, khuỷu sát thân","Duỗi hết tay ở trên để xô giãn ra"],["Đung đưa người"]],
+["underhand_pulldown","Kéo xô tay ngửa","back","vpull","cable",1,0,0,["Cầm thanh tay ngửa, rộng bằng vai","Kéo về ngực trên, khuỷu đi xuống sát thân"],["Kéo bằng tay trước thay vì lưng"]],
+["kneel_pulldown","Kéo cáp cao 1 tay (quỳ)","back","vpull","cable",0,0,0,["Quỳ trước ròng rọc cao, một tay cầm","Kéo khuỷu về hông, hơi xoay thân","Duỗi tay hết cỡ ở trên"],["Nhún vai lên tai"]],
+["weighted_pullup","Pull-up đeo tạ","back","vpull","bar",1,1,0,["Đeo đai treo tạ hoặc kẹp tạ đơn giữa chân","Kéo ngực lên xà, hạ chậm","Chỉ tập khi làm được 10 pull-up sạch"],["Đung đưa lấy đà"]],
+["lying_tbar","Máy chèo T-bar nằm sấp","back","row","machine",1,0,0,["Ngực tựa đệm, cầm tay cầm","Kéo về bụng, ép bả vai","Không dùng lưng dưới, rất an toàn khi tạ nặng"],["Nhấc ngực khỏi đệm"]],
+["reverse_row","Chèo tạ đòn tay ngửa","back","row","bb",1,0,0,["Cầm thanh tay ngửa, gập người 45°","Kéo thanh về rốn, khuỷu sát thân"],["Ngả người lên quá nhiều"]],
 ["db_ohp","Đẩy vai tạ đơn","shoulder","press","db",1,0,0,["Ngồi lưng thẳng, tạ ngang tai","Đẩy lên không chạm tạ"],["Ưỡn lưng, dùng đà chân"]],
 ["ohp","Overhead press tạ đòn","shoulder","press","bb",1,0,0,["Siết mông và bụng","Đầu lùi ra sau để thanh đi thẳng","Đẩy đầu \"chui qua\" khi thanh qua trán"],["Ưỡn lưng mạnh"]],
 ["machine_ohp","Máy đẩy vai","shoulder","press","machine",1,0,0,["Chỉnh ghế để tay cầm ngang vai","Đẩy lên, kiểm soát khi hạ"],["Nhún vai lên tai"]],
@@ -217,8 +231,14 @@ const EXL=[
 ["plate_raise","Nâng bánh tạ trước","shoulder","front","bb",0,0,0,["Hai tay giữ bánh tạ, nâng tới ngang mắt"],["Ngả người ra sau"]],
 ["db_shrug","Nhún vai tạ đơn","shoulder","shrug","db",0,0,0,["Hai tạ hai bên, nhún vai thẳng lên","Giữ 1 giây ở đỉnh"],["Gập khuỷu"]],
 ["bb_shrug","Nhún vai tạ đòn","shoulder","shrug","bb",0,0,0,["Tay thẳng, nhún vai lên tai","Giữ 1 giây rồi hạ"],["Xoay vai tròn"]],
+["seated_lateral","Dang tay ngang ngồi","shoulder","lateral","db",0,0,0,["Ngồi ghế lưng thẳng, tạ hai bên","Dẫn bằng khuỷu lên ngang vai","Ngồi giúp không lấy đà"],["Nhún vai"]],
+["incline_lateral","Dang tay 1 tay trên ghế dốc","shoulder","lateral","db",0,0,0,["Nằm nghiêng trên ghế dốc 45°","Nâng tạ từ trước bụng lên ngang vai","Vai giữa được kéo giãn ở đầu động tác"],["Vung tạ"]],
+["cable_rear_fly","Bay vai sau với cáp","shoulder","rear","cable",0,0,0,["Hai ròng rọc ngang vai, cầm chéo dây","Mở tay ra sau ngang vai, khuỷu hơi cong","Không ép bả vai quá mạnh"],["Kéo bằng lưng"]],
+["one_arm_press","Đẩy vai tạ đơn 1 tay","shoulder","press","db",1,0,0,["Đứng thẳng, một tay cầm tạ ngang vai","Gồng bụng, đẩy thẳng lên","Tập thêm cả core chống nghiêng"],["Nghiêng người sang bên"]],
+["rear_delt_row","Chèo vai sau tạ đòn","shoulder","rear","bb",0,0,0,["Gập người, cầm rộng","Kéo thanh về ngực trên, khuỷu mở rộng 90°"],["Kéo về bụng thành bài lưng"]],
 ["db_curl","Cuốn tạ đơn","bicep","curl","db",0,0,0,["Xoay ngửa cổ tay khi lên"],["Đưa khuỷu ra trước"]],
 ["bb_curl","Cuốn tạ đòn","bicep","curl","bb",0,0,0,["Khuỷu cố định sát thân"],["Đung đưa lưng"]],
+["incline_curl","Cuốn tạ đơn ghế dốc","bicep","curl","db",0,0,0,["Ghế dốc 45–60°, tay buông thẳng sau thân","Cuốn lên, khuỷu giữ yên","Tay trước bị kéo giãn: một trong những bài tay trước hiệu quả nhất"],["Đưa khuỷu ra trước"]],
 ["db_hammer","Hammer curl tạ đơn","bicep","curl","db",0,0,0,["Cổ tay trung lập (lòng bàn tay hướng vào)","Khuỷu sát thân"],["Đung đưa"]],
 ["cable_curl","Cuốn tay với cáp","bicep","curl","cable",0,0,0,["Ròng rọc thấp, thanh thẳng","Khuỷu sát thân, cuốn lên và siết 1 giây"],["Đung đưa lưng"]],
 ["ez_curl","Cuốn thanh EZ","bicep","curl","bb",0,0,0,["Cầm phần cong của thanh","Khuỷu sát thân, cuốn lên"],["Đung đưa lưng"]],
@@ -226,6 +246,10 @@ const EXL=[
 ["hammer","Cable hammer curl","bicep","curl","cable",0,0,0,["Dây thừng, cổ tay trung lập"],["Dùng đà"]],
 ["machine_curl","Máy cuốn tay","bicep","curl","machine",0,0,0,["Khuỷu thẳng trục máy","Cuốn lên, hạ chậm"],["Nhấc mông khỏi ghế"]],
 ["conc_curl","Cuốn tay tập trung","bicep","curl","db",0,0,0,["Ngồi, khuỷu tì vào đùi trong","Cuốn lên và siết"],["Dùng vai kéo"]],
+["spider_curl","Spider curl","bicep","curl","bb",0,0,0,["Nằm sấp trên ghế dốc, tay buông thẳng","Cuốn thanh lên, siết ở đỉnh"],["Nhấc ngực khỏi ghế"]],
+["overhead_cable_curl","Cuốn cáp trên cao","bicep","curl","cable",0,0,0,["Đứng giữa hai ròng rọc cao, tay dang ngang","Cuốn tay cầm về phía tai, khuỷu cố định"],["Hạ khuỷu xuống"]],
+["cross_hammer","Hammer curl chéo người","bicep","curl","db",0,0,0,["Cổ tay trung lập, cuốn tạ chéo về vai đối diện","Tập thêm cẳng tay"],["Đung đưa thân"]],
+["reverse_curl","Cuốn tạ đòn tay sấp","bicep","curl","bb",0,0,0,["Cầm thanh tay sấp, khuỷu sát thân","Cuốn lên chậm, tập cẳng tay và cơ cánh tay"],["Gập cổ tay"]],
 ["pushdown","Tricep pushdown","tricep","push","cable",0,0,0,["Khuỷu sát hông, chỉ cẳng tay chuyển động"],["Đổ người đè tạ"]],
 ["machine_tri","Máy duỗi tay sau","tricep","push","machine",0,0,0,["Khuỷu đặt trên đệm","Duỗi thẳng tay, hạ chậm"],["Nhấc khuỷu"]],
 ["db_kickback","Kickback tay sau tạ đơn","tricep","push","db",0,0,0,["Gập người, cánh tay song song sàn","Duỗi thẳng tay ra sau"],["Vung cánh tay"]],
@@ -235,6 +259,13 @@ const EXL=[
 ["cg_bench","Đẩy ngực tay hẹp","tricep","press","bb",1,0,0,["Cầm rộng bằng vai","Khuỷu sát thân khi hạ"],["Cầm quá hẹp đau cổ tay"]],
 ["dip_machine","Máy dip","tricep","press","machine",1,0,0,["Ngồi thẳng, đẩy tay cầm xuống","Khuỷu sát thân"],["Nhô vai lên tai"]],
 ["bench_dip","Bench dip","tricep","press","bw",0,1,0,["Lưng sát ghế, hạ tới khuỷu 90°"],["Hạ quá sâu đau vai"]],
+["jm_press","JM press","tricep","press","bb",1,0,0,["Nằm ghế, cầm hẹp bằng vai","Hạ thanh về phía cằm bằng cách gập khuỷu, khuỷu hướng về chân","Đẩy lên bằng tay sau"],["Khuỷu bung ra ngoài"]],
+["tate_press","Tate press","tricep","push","db",0,0,0,["Nằm ghế, hai tạ trên ngực","Gập khuỷu ra ngoài, hạ tạ chạm ngực","Duỗi khuỷu đẩy tạ lên"],["Dùng ngực đẩy"]],
+["kneel_cable_ext","Duỗi tay sau với cáp qua đầu (quỳ)","tricep","over","cable",0,0,0,["Quỳ quay lưng về ròng rọc, dây thừng sau gáy","Duỗi tay về trước qua đầu","Đầu dài tay sau được kéo giãn tối đa"],["Khuỷu mở rộng"]],
+["vbar_pushdown","Pushdown tay chữ V","tricep","push","cable",0,0,0,["Khuỷu sát hông","Đẩy xuống tới khi duỗi thẳng, siết 1 giây"],["Đổ người đè tạ"]],
+["reverse_pushdown","Pushdown tay ngửa","tricep","push","cable",0,0,0,["Cầm thanh tay ngửa, khuỷu sát hông","Duỗi tay xuống, không xoay cổ tay"],["Khuỷu trôi ra trước"]],
+["cg_db_press","Đẩy tạ đơn tay hẹp","tricep","press","db",1,0,0,["Hai tạ chụm sát nhau trên ngực","Hạ xuống, khuỷu sát thân, đẩy lên"],["Khuỷu bung rộng"]],
+["close_pushup","Hít đất tay hẹp","tricep","press","bw",1,1,0,["Hai tay sát nhau dưới ngực","Khuỷu đi sát thân khi hạ"],["Võng hông"]],
 ["back_squat","Squat tạ đòn","quad","squat","bb",1,0,0,["Chân rộng bằng vai, mũi chân hơi mở","Hít sâu, gồng bụng trước khi xuống","Gối đi theo hướng mũi chân, xuống tới khi đùi song song sàn"],["Gối sụp vào trong","Gót chân nhấc khỏi sàn","Lưng dưới cong khi xuống sâu"]],
 ["goblet_squat","Goblet squat","quad","squat","db",1,0,0,["Ôm tạ đơn sát ngực","Khuỷu tay đi vào giữa hai gối","Xuống chậm 2 giây, đứng lên dứt khoát"],["Tạ rời khỏi ngực","Ngồi quá nông"]],
 ["hack_squat","Máy hack squat","quad","squat","machine",1,0,0,["Lưng tựa sát đệm, chân giữa bàn đạp","Xuống tới gối ~90°"],["Gót nhấc khỏi bàn đạp"]],
@@ -249,6 +280,10 @@ const EXL=[
 ["step_up","Step up tạ đơn","quad","lunge","db",1,0,0,["Bục cao ngang gối","Đẩy bằng gót chân trên bục, không bật chân sau"],["Dùng chân sau đẩy lên"]],
 ["bb_lunge","Lunge tạ đòn","quad","lunge","bb",1,0,0,["Thanh trên vai, bước dài","Gối sau gần chạm sàn"],["Bước quá ngắn"]],
 ["leg_ext","Leg extension","quad","ext","machine",0,0,0,["Đầu gối thẳng trục máy","Giữ 1 giây ở đỉnh"],["Đá tạ bằng đà"]],
+["sissy_squat","Sissy squat","quad","ext","bw",0,1,0,["Vịn cột, nhón gót","Gối đẩy về trước, ngả người ra sau thành một đường","Đùi trước được kéo giãn mạnh: bắt đầu nông"],["Gập hông thay vì giữ thẳng"]],
+["zercher_squat","Zercher squat","quad","squat","bb",1,0,0,["Thanh đòn nằm trong khuỷu tay","Ngực mở, squat sâu","Tập cả lưng trên và core"],["Lưng tròn"]],
+["box_squat","Box squat","quad","squat","bb",1,0,0,["Đặt hộp sau người ngang gối","Ngồi xuống chạm hộp nhẹ, giữ căng","Đứng lên dứt khoát"],["Thả rơi xuống hộp"]],
+["rear_lunge","Lunge lùi tạ đơn","quad","lunge","db",1,0,0,["Bước lùi một chân, hạ gối sau gần sàn","Đẩy bằng chân trước để về","Nhẹ cho gối hơn lunge tiến"],["Thân đổ về trước"]],
 ["rdl","Romanian deadlift (tạ đòn)","ham","hinge","bb",1,0,0,["Gối hơi chùng, đẩy hông ra sau","Thanh đòn trượt sát đùi","Dừng khi cảm thấy căng đùi sau"],["Gập lưng thay vì gập hông","Hạ quá sâu mất trung lập lưng"]],
 ["db_rdl","Romanian deadlift tạ đơn","ham","hinge","db",1,0,0,["Tạ sát đùi, hông lùi ra sau","Giữ lưng thẳng, cổ trung lập"],["Tạ trôi xa người"]],
 ["sl_rdl","RDL một chân","ham","hinge","db",0,0,0,["Chân trụ hơi chùng gối","Hông vuông góc sàn, không xoay"],["Xoay hông mở ra ngoài"]],
@@ -266,11 +301,20 @@ const EXL=[
 ["glute_kick_bw","Đá mông quỳ","ham","glute","bw",0,1,0,["Quỳ bốn chân, đá một chân lên trần","Siết mông ở đỉnh"],["Ưỡn lưng dưới"]],
 ["abductor","Máy dạng đùi (mông ngoài)","ham","hip","machine",0,0,0,["Ngồi thẳng, đẩy hai gối ra ngoài","Giữ 1 giây, về chậm"],["Bật tạ nhanh"]],
 ["adductor","Máy khép đùi (đùi trong)","ham","hip","machine",0,0,0,["Ép hai đùi vào giữa","Mở ra chậm"],["Mở quá rộng gây căng háng"]],
+["ghr","Glute ham raise","ham","curl","machine",1,1,0,["Cố định cổ chân, gối trên đệm","Hạ thân về trước chậm, kéo lên bằng đùi sau","Rất hiệu quả cho đùi sau"],["Gập hông để gian lận"]],
+["reverse_hyper","Reverse hyperextension","ham","glute","machine",0,0,0,["Nằm sấp trên máy, hông ở mép","Nâng chân ra sau bằng mông, hạ chậm"],["Vung chân"]],
+["bb_bridge","Glute bridge tạ đòn","ham","glute","bb",1,0,0,["Nằm sàn, thanh đòn trên hông (có đệm)","Đẩy hông lên, siết mông 1 giây"],["Ưỡn lưng dưới"]],
+["deficit_rdl","RDL đứng trên bục","ham","hinge","bb",1,0,0,["Đứng trên đĩa hoặc bục thấp","Đẩy hông ra sau, hạ sâu hơn RDL thường","Đùi sau được kéo giãn tối đa"],["Gập lưng để xuống sâu"]],
+["cable_adduction","Khép đùi với cáp","ham","hip","cable",0,0,0,["Đai cổ chân, đứng nghiêng cạnh ròng rọc thấp","Kéo chân vào trong và chéo qua chân trụ"],["Xoay hông"]],
 ["standing_calf","Máy nhón bắp chân đứng","calf","calf","machine",0,0,0,["Vai dưới đệm, mũi chân trên bục","Hạ gót sâu rồi nhón cao"],["Nảy nhanh"]],
 ["seated_calf","Máy nhón bắp chân ngồi","calf","calf","machine",0,0,0,["Đệm trên đùi, nhón gót lên","Giữ 1 giây ở đỉnh"],["Biên độ ngắn"]],
 ["press_calf","Nhón bắp chân trên máy leg press","calf","calf","machine",0,0,0,["Mũi chân ở mép bàn đạp","Đẩy bằng mũi chân"],["Gập gối"]],
 ["db_calf","Nhón bắp chân tạ đơn","calf","calf","db",0,0,0,["Cầm tạ, mũi chân trên bục","Nhón lên hết cỡ"],["Nảy nhanh"]],
 ["calf","Nhón bắp chân","calf","calf","bw",0,1,0,["Duỗi hết biên độ, giữ 1 giây ở đỉnh"],["Nảy nhanh"]],
+["donkey_calf","Donkey calf raise","calf","calf","other",0,0,0,["Gập người 90°, tay tựa, mũi chân trên bục","Hạ gót sâu, nhón lên hết cỡ"],["Nảy nhanh"]],
+["smith_calf","Nhón bắp chân máy Smith","calf","calf","machine",0,0,0,["Mũi chân trên bục, thanh trên vai","Hạ gót sâu 1 giây, nhón lên giữ 1 giây"],["Gập gối"]],
+["seated_db_calf","Nhón bắp chân ngồi tạ đơn","calf","calf","db",0,0,0,["Ngồi ghế, tạ đặt trên gối","Mũi chân trên đĩa, nhón lên hết biên độ","Tập cơ dép (soleus)"],["Biên độ ngắn"]],
+["bb_calf","Nhón bắp chân tạ đòn","calf","calf","bb",0,0,0,["Thanh trên vai, mũi chân trên đĩa","Nhón lên giữ 1 giây, hạ chậm"],["Mất thăng bằng do vội"]],
 ["hanging_raise","Treo xà nâng chân","abs","raise","bar",0,1,0,["Cuộn khung chậu lên, không đung đưa"],["Vung chân lấy đà"]],
 ["leg_raise","Nằm nâng chân","abs","raise","bw",0,1,0,["Lưng dưới ép sàn/ghế","Nâng chân lên rồi hạ chậm"],["Lưng dưới nhấc lên"]],
 ["reverse_crunch","Gập bụng ngược","abs","raise","bw",0,1,0,["Nằm, cuộn hông và gối về ngực"],["Vung chân lấy đà"]],
@@ -283,7 +327,13 @@ const EXL=[
 ["side_plank","Plank nghiêng","abs","static","bw",0,1,1,["Chống khuỷu, thân thẳng một đường","Giữ hông cao"],["Hông sụp xuống"]],
 ["mountain","Leo núi (mountain climber)","abs","static","bw",0,1,1,["Tư thế chống đẩy, đưa gối về ngực luân phiên"],["Hông nhô cao"]],
 ["russian_twist","Russian twist","abs","rot","bw",0,1,0,["Ngồi ngả nhẹ, xoay thân sang hai bên"],["Chỉ xoay tay, không xoay thân"]],
-["wood_chop","Cable wood chop","abs","rot","cable",0,0,0,["Kéo cáp chéo người như bổ củi","Xoay bằng thân, tay gần thẳng"],["Kéo bằng tay"]]
+["wood_chop","Cable wood chop","abs","rot","cable",0,0,0,["Kéo cáp chéo người như bổ củi","Xoay bằng thân, tay gần thẳng"],["Kéo bằng tay"]],
+["pallof","Pallof press","abs","rot","cable",0,0,0,["Đứng nghiêng cạnh ròng rọc ngang ngực","Đẩy tay cầm thẳng ra trước, chống lại lực xoay","Giữ 2 giây rồi thu về"],["Để thân bị kéo xoay"]],
+["decline_crunch","Gập bụng ghế dốc","abs","flex","bw",0,1,0,["Móc chân vào ghế dốc","Cuộn lưng lên, không giật cổ"],["Kéo đầu bằng tay"]],
+["captain_raise","Nâng gối trên xà kép","abs","raise","bar",0,1,0,["Tựa lưng, tay chống xà kép","Nâng gối lên ngực, cuộn khung chậu"],["Đung đưa chân"]],
+["air_bike","Gập bụng đạp xe","abs","rot","bw",0,1,0,["Nằm ngửa, tay sau đầu","Đưa khuỷu chạm gối đối diện, đạp luân phiên"],["Kéo cổ"]],
+["farmer_walk","Farmer walk","abs","static","db",1,0,1,["Cầm hai tạ nặng, đứng thẳng","Đi bước ngắn, vai kéo xuống, bụng gồng","Tập core, cầm nắm và cả thân"],["Nghiêng người","Nhún vai"]],
+["db_side_bend","Nghiêng người tạ đơn","abs","rot","db",0,0,0,["Một tay cầm tạ, đứng thẳng","Nghiêng xuống phía tạ rồi kéo lên bằng bụng chéo bên kia"],["Xoay người"]],
 ];
 
 /* ============ helpers ============ */
@@ -345,8 +395,8 @@ function bestFor(m,k,used){
   const p=S.pick[m+'.'+k];if(p&&c.includes(p))return p;
   return c.slice().sort((a,b)=>rank(b).localeCompare(rank(a)))[0]; // stable: last-done first, else list order
 }
-function build(sel,n,keep){
-  const used=new Set(),out=[];
+function build(sel,n,keep,avoid){
+  const used=new Set(avoid||[]),out=[];
   (keep||[]).forEach(it=>{used.add(it.id);out.push(it)});
   const st=sel.map(m=>({m,i:0}));
   const per=m=>sel.length<=3&&BIG.has(m)?2:1;
@@ -359,6 +409,7 @@ function build(sel,n,keep){
   if(out.length<n){ // ran out of kinds: fill with anything left for those muscles
     for(const m of sel)for(const r of EXL){if(out.length>=n)break;const id=r[0];if(EX[id].m===m&&has(id)&&!used.has(id)){used.add(id);out.push(item(id))}}
   }
+  if(avoid&&out.length<n)return build(sel,n,out); // not enough fresh options: top up with the usual ones
   return out;
 }
 function item(id){const l=S.last[id];return{id,sets:3,done:0,w:l&&l.w!=null?l.w:''}}
@@ -491,7 +542,7 @@ function renderToday(){
       <div class="row between"><span class="hint">Số bài</span><div class="count"><button data-a="n" data-v="-1" aria-label="Bớt bài">−</button><b>${S.n}</b><button data-a="n" data-v="1" aria-label="Thêm bài">+</button></div></div>
     </div>
     ${c.items.length?list:`<div class="card hint">Chưa có bài nào. Chọn nhóm cơ ở trên${OFF.size?', hoặc kiểm tra tab Phòng tập xem đã bỏ hết bài của nhóm này chưa':''}.</div>`}
-    <button class="btn ghost" data-a="add">+ Thêm bài</button>
+    <div class="grid2"><button class="btn ghost" data-a="add">+ Thêm bài</button>${c.items.some(it=>!it.done)?`<button class="btn ghost" data-a="shuffle">🔀 Đổi bộ bài khác</button>`:''}</div>
     ${c.items.some(it=>it.done)?`<button class="btn" data-a="finish">Xong buổi</button>`:''}
   </div>`;
 }
@@ -634,6 +685,10 @@ const A={
  addm:v=>{addM=v;addSheet()},
  addto:v=>{const c=cur();c.items.push(item(v));if(!c.sel.includes(EX[v].m)){c.sel=MORDER.filter(m=>m===EX[v].m||c.sel.includes(m))}closeSheet();save();render()},
  finish:()=>{archive();S.cur=null;REST=null;drawRest();save();render();window.scrollTo(0,0);toast('Đã lưu buổi tập. Nghỉ ngơi nhé!')},
+ shuffle:()=>{const c=cur();const keep=c.items.filter(it=>it.done>0);let avoid=[...new Set((c.tried||[]).concat(c.items.filter(it=>!it.done).map(it=>it.id)))];
+   const n=Math.max(S.n,keep.length);let fresh=build(c.sel,n,keep,avoid);
+   if(fresh.filter(it=>!it.done).every(it=>avoid.includes(it.id))){avoid=c.items.filter(it=>!it.done).map(it=>it.id);fresh=build(c.sel,n,keep,avoid)} // tried everything: start the rotation again
+   c.tried=avoid;c.items=fresh;c.pairs=[];save();render();toast('Đã đổi sang bộ bài khác')},
  ss:()=>{S.ss=!ssOn();save();render();toast(ssOn()?'Đã ghép cặp tập xen kẽ':'Tập lần lượt từng bài')},
  info:v=>infoSheet(v),
  pause:(v,d,el)=>el.classList.toggle('paused'),
