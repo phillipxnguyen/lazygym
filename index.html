@@ -94,6 +94,12 @@ h3{font-size:16px;font-weight:700}
 .kg input:focus{outline:none}
 .kg span{font-size:12px;color:var(--muted);font-weight:700;margin-right:6px}
 .dots{display:flex;gap:6px}
+.dot.next{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.ssg{display:flex;flex-direction:column;gap:8px;padding:10px 8px 8px;border-radius:22px;border:1.5px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:var(--accent-soft)}
+.ssg-h{display:flex;flex-direction:column;gap:2px;padding:0 4px 2px;font-size:13px}
+.ssg-h b{color:var(--accent)}
+.ssg-h span{color:var(--muted)}
+.ex-s b.lab{color:var(--accent)}
 .dot{width:40px;height:40px;border-radius:12px;border:2px solid var(--line);font-family:var(--f-display);font-weight:700;font-size:17px;color:var(--muted)}
 .dot.on{background:var(--good);border-color:var(--good);color:#fff}
 .ex-f{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
@@ -360,6 +366,58 @@ function reps(id){const x=EX[id];if(x.t)return'30–45 giây';if(x.bw&&x.c)retur
 const stepOf=id=>EX[id].g==='db'?1:2.5;
 const restOf=id=>EX[id].c?120:60;
 
+/* ============ alternating pairs (superset) ============ */
+// muscles an exercise really loads: compounds also work their helpers (bench → shoulders, triceps; rows → biceps…)
+function loads(id){const x=EX[id];const s=new Set([x.m]);if(x.c){
+  if(x.m==='chest')['shoulder','tricep'].forEach(m=>s.add(m));
+  if(x.m==='shoulder'&&x.k==='press')s.add('tricep');
+  if(x.m==='tricep'&&x.k==='press')['chest','shoulder'].forEach(m=>s.add(m));
+  if(x.m==='back')s.add(x.k==='hinge'?'ham':'bicep');
+  if(x.m==='quad')s.add('ham');
+  if(x.m==='ham'&&x.k==='hinge')s.add('back');}
+  return s}
+const UPM=new Set(['chest','back','shoulder','bicep','tricep']),LOM=new Set(['quad','ham','calf']),PUSHM=new Set(['chest','shoulder','tricep']),PULLM=new Set(['back','bicep']);
+function pairScore(a,b){
+  const la=loads(a),lb=loads(b);for(const m of la)if(lb.has(m))return -1;
+  const ma=EX[a].m,mb=EX[b].m;let sc=10;
+  if((UPM.has(ma)&&LOM.has(mb))||(LOM.has(ma)&&UPM.has(mb)))sc+=4;
+  if(ma==='abs'||mb==='abs'||ma==='calf'||mb==='calf')sc+=2;
+  if((PUSHM.has(ma)&&PULLM.has(mb))||(PULLM.has(ma)&&PUSHM.has(mb)))sc+=4;
+  if(EX[a].g==='bb'&&EX[b].g==='bb')sc-=8; // two barbell stations at once is impractical
+  return sc;
+}
+const ssOn=()=>S.ss!==false;
+// groups of item indexes, in workout order. Pairs already in use are kept so they don't reshuffle mid-session.
+function groups(c){
+  const its=c.items;const n=its.length;const used=new Set();const pairOf={};
+  if(ssOn()){
+    (c.pairs||[]).forEach(([a,b])=>{const i=its.findIndex(z=>z.id===a),j=its.findIndex(z=>z.id===b);if(i>=0&&j>=0&&!used.has(i)&&!used.has(j)&&pairScore(a,b)>0){used.add(i);used.add(j);pairOf[Math.min(i,j)]=Math.max(i,j)}});
+    for(let i=0;i<n;i++){if(used.has(i))continue;let best=-1,bs=0;
+      for(let j=i+1;j<n;j++){if(used.has(j))continue;const sc=pairScore(its[i].id,its[j].id)-(j-i-1);if(sc>bs){bs=sc;best=j}}
+      if(best>=0){used.add(i);used.add(best);pairOf[i]=best}}
+  }
+  c.pairs=Object.entries(pairOf).map(([i,j])=>[its[i].id,its[j].id]);
+  const out=[];const seen=new Set();
+  for(let i=0;i<n;i++){if(seen.has(i))continue;seen.add(i);if(pairOf[i]!=null){seen.add(pairOf[i]);out.push([i,pairOf[i]])}else out.push([i])}
+  return out;
+}
+const r5=v=>Math.round(v/5)*5;
+// rest inside a pair: the other exercise fills the gap, so each muscle still gets ~80% of its usual rest
+const pairRest=(a,b)=>Math.max(20,r5((Math.max(restOf(a),restOf(b))*.8-40)/2));
+function labels(gs){const L={};gs.forEach((g,gi)=>{const ch=String.fromCharCode(65+gi%26);g.forEach((i,j)=>L[i]=g.length>1?ch+(j+1):ch)});return L}
+function nextSet(c,gs){ // within the first unfinished group, the exercise with fewer done sets goes next
+  for(const g of gs){const open=g.filter(i=>c.items[i].done<c.items[i].sets);if(!open.length)continue;
+    const i=open.reduce((a,b)=>c.items[b].done<c.items[a].done?b:a);return{i,s:c.items[i].done}}
+  return null;
+}
+function estMin(c,gs,flat){let sec=0;
+  gs.forEach(g=>{const its=g.map(i=>c.items[i]);
+    if(its.length<2||flat){its.forEach(it=>sec+=it.sets*(45+restOf(it.id)));return}
+    const [a,b]=its;const pr=pairRest(a.id,b.id);const both=Math.min(a.sets,b.sets);
+    sec+=both*2*(45+pr);[a,b].forEach(it=>sec+=(it.sets-both)*(45+restOf(it.id)))});
+  return Math.round(sec/60);
+}
+
 function suggest(){ // the preset whose muscles were trained longest ago
   let best=null,bestAge=-1;
   PRESETS.slice(0,3).forEach(([name,ms])=>{
@@ -420,23 +478,29 @@ function renderToday(){
     </div>`;
   }
   const done=c.items.filter(it=>it.done>=it.sets).length;
+  const gs=groups(c);const L=labels(gs);const nx=nextSet(c,gs);const np=gs.filter(g=>g.length>1).length;
+  const mins=estMin(c,gs),flat=estMin(c,gs,true);
+  const card=(i,mate)=>exCard(c.items[i],i,L[i],mate!=null?{l:L[mate],r:pairRest(c.items[i].id,c.items[mate].id)}:null,nx&&nx.i===i?nx.s:-1);
+  const list=gs.map(g=>{if(g.length<2)return card(g[0]);const ch=L[g[0]][0];const r=pairRest(c.items[g[0]].id,c.items[g[1]].id);
+    return `<div class="ssg"><div class="ssg-h"><b>⇄ Cặp ${ch} · tập xen kẽ</b><span>${ch}1 → nghỉ ${r}s → ${ch}2 → nghỉ ${r}s → lặp lại</span></div>${card(g[0],g[1])}${card(g[1],g[0])}</div>`}).join('');
   return `<div class="stack">
     <div class="card stack">
       <div class="row between"><p class="eyebrow">Hôm nay · ${c.sel.map(m=>MU[m]).join(', ')||'chưa chọn'}</p><span class="small muted">${done}/${c.items.length} bài</span></div>
       ${selector(c.sel)}
+      ${c.items.length>1?`<div class="row between"><span class="hint">${ssOn()?(np?`Xen kẽ ${np} cặp · ~${mins} phút${flat-mins>0?` (nhanh hơn ${flat-mins} phút)`:''}`:'Không có cặp nào khác nhóm cơ'):`Lần lượt từng bài · ~${flat} phút`}</span><button class="mini" data-a="ss">${ssOn()?'Tập lần lượt':'⇄ Tập xen kẽ'}</button></div>`:''}
       <div class="row between"><span class="hint">Số bài</span><div class="count"><button data-a="n" data-v="-1" aria-label="Bớt bài">−</button><b>${S.n}</b><button data-a="n" data-v="1" aria-label="Thêm bài">+</button></div></div>
     </div>
-    ${c.items.length?c.items.map((it,i)=>exCard(it,i)).join(''):`<div class="card hint">Chưa có bài nào. Chọn nhóm cơ ở trên${OFF.size?', hoặc kiểm tra tab Phòng tập xem đã bỏ hết bài của nhóm này chưa':''}.</div>`}
+    ${c.items.length?list:`<div class="card hint">Chưa có bài nào. Chọn nhóm cơ ở trên${OFF.size?', hoặc kiểm tra tab Phòng tập xem đã bỏ hết bài của nhóm này chưa':''}.</div>`}
     <button class="btn ghost" data-a="add">+ Thêm bài</button>
     ${c.items.some(it=>it.done)?`<button class="btn" data-a="finish">Xong buổi</button>`:''}
   </div>`;
 }
-function exCard(it,i){
+function exCard(it,i,lab,mate,nxs){
   const x=EX[it.id];const l=S.last[it.id];
-  const dots=Array.from({length:it.sets},(_,s)=>`<button class="dot ${s<it.done?'on':''}" data-a="set" data-i="${i}" data-s="${s}" aria-label="Set ${s+1}">${s+1}</button>`).join('');
+  const dots=Array.from({length:it.sets},(_,s)=>`<button class="dot ${s<it.done?'on':''} ${s===nxs?'next':''}" data-a="set" data-i="${i}" data-s="${s}" aria-label="Set ${s+1}">${s+1}</button>`).join('');
   const lastTxt=l&&l.d?`Lần trước: ${x.bw?'':fk(l.w)+' kg · '}${ago(l.d)}`:'Bài mới';
   return `<div class="ex ${it.done>=it.sets?'done':''}">
-    <div class="ex-h">${thumb(it.id)}<div style="min-width:0"><p class="ex-n">${esc(x.n)}</p><p class="ex-s"><b>${it.sets} × ${reps(it.id)}</b> · ${MU[x.m]}</p><p class="ex-s">${lastTxt}</p></div>
+    <div class="ex-h">${thumb(it.id)}<div style="min-width:0"><p class="ex-n">${esc(x.n)}</p><p class="ex-s">${lab?`<b class="lab">${lab}</b> `:''}<b>${it.sets} × ${reps(it.id)}</b> · ${MU[x.m]}</p>${mate?`<p class="ex-s">Xong set → nghỉ ${mate.r}s → sang ${mate.l}</p>`:''}<p class="ex-s">${lastTxt}</p></div>
       <button class="x" data-a="rm" data-i="${i}" aria-label="Bỏ bài này">×</button></div>
     <div class="ex-b">${x.bw&&!x.c?'<span></span>':`<div class="kg"><button data-a="kg" data-i="${i}" data-v="-1" aria-label="Giảm tạ">−</button><input inputmode="decimal" data-kg="${i}" value="${it.w===''||it.w==null?'':esc(fk(+it.w))}" placeholder="${x.bw?'+0':'–'}" aria-label="Mức tạ (kg)"><span>kg</span><button data-a="kg" data-i="${i}" data-v="1" aria-label="Tăng tạ">+</button></div>`}<div class="dots">${dots}</div></div>
     <div class="ex-f"><button class="mini" data-a="swap" data-i="${i}">⇄ Đổi bài</button><button class="mini" data-a="sets" data-i="${i}" data-v="-1">− set</button><button class="mini" data-a="sets" data-i="${i}" data-v="1">+ set</button></div>
@@ -518,14 +582,14 @@ function addSheet(){
 
 /* ============ rest timer ============ */
 let REST=null,restT=null;
-function startRest(sec){REST={end:Date.now()+sec*1000};clearInterval(restT);restT=setInterval(drawRest,250);drawRest()}
+function startRest(sec,label){REST={end:Date.now()+sec*1000,label};clearInterval(restT);restT=setInterval(drawRest,250);drawRest()}
 function drawRest(){
   const el=$('#rest');if(!REST){el.hidden=true;clearInterval(restT);return}
   const left=Math.ceil((REST.end-Date.now())/1000);
   if(left<=-20){REST=null;el.hidden=true;clearInterval(restT);return}
   if(left===0&&!REST.buzzed){REST.buzzed=1;try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
   el.hidden=false;
-  el.innerHTML=`<div class="rest-in ${left<=0?'go':''}"><span class="rt">${left>0?Math.floor(left/60)+':'+pad(left%60):'Tập!'}</span><span class="grow small" style="font-weight:700;opacity:.7">${left>0?'Nghỉ':'Hết giờ nghỉ'}</span><button data-a="rest" data-v="30">+30s</button><button data-a="rest" data-v="0">Bỏ qua</button></div>`;
+  el.innerHTML=`<div class="rest-in ${left<=0?'go':''}"><span class="rt">${left>0?Math.floor(left/60)+':'+pad(left%60):'Tập!'}</span><span class="grow small" style="font-weight:700;opacity:.7">${left>0?'Nghỉ':'Hết giờ nghỉ'}${REST.label?'<br>'+esc(REST.label):''}</span><button data-a="rest" data-v="30">+30s</button><button data-a="rest" data-v="0">Bỏ qua</button></div>`;
 }
 
 function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2400)}
@@ -536,6 +600,13 @@ function setSel(sel){
   if(!c){if(sel.length)startCur(sel);render();return}
   const keep=c.items.filter(it=>it.done>0);
   c.sel=sel;c.items=sel.length?build(sel,Math.max(S.n,keep.length),keep):keep;save();render();
+}
+function restAfter(c,i){
+  const gs=groups(c);const L=labels(gs);const g=gs.find(x=>x.includes(i));const it=c.items[i];
+  const mi=g.find(j=>j!==i);const mate=mi!=null?c.items[mi]:null;
+  if(mate&&mate.done<mate.sets){startRest(pairRest(it.id,mate.id),`Tiếp: ${L[mi]} ${EX[mate.id].n} · set ${mate.done+1}`);return}
+  if(it.done<it.sets){startRest(restOf(it.id),`${L[i]} ${EX[it.id].n} · set ${it.done+1}`);return}
+  const nx=nextSet(c,gs);startRest(restOf(it.id),nx?`Tiếp: ${L[nx.i]} ${EX[c.items[nx.i].id].n}`:'Xong hết bài!');
 }
 function markTrained(id){const m=EX[id].m;S.mLast[m]=today()}
 function remember(it){if(!EX[it.id])return;const w=String(it.w).replace(',','.');S.last[it.id]={w:w===''?'':+w||0,d:(S.last[it.id]&&S.last[it.id].d)||''};}
@@ -548,7 +619,7 @@ const A={
    save();render()},
  set:(v,d)=>{const c=cur();const it=c.items[+d.i];const s=+d.s;
    const was=it.done;it.done=s<it.done&&s===it.done-1?s:s+1;
-   if(it.done>was){S.last[it.id]={w:it.w===''?'':+String(it.w).replace(',','.')||0,d:today()};markTrained(it.id);startRest(restOf(it.id))}
+   if(it.done>was){S.last[it.id]={w:it.w===''?'':+String(it.w).replace(',','.')||0,d:today()};markTrained(it.id);restAfter(c,+d.i)}
    save();render()},
  kg:(v,d)=>{const c=cur();const it=c.items[+d.i];const st=stepOf(it.id);let w=(+String(it.w).replace(',','.')||0)+st*+v;w=Math.max(0,Math.round(w/st)*st);it.w=+w.toFixed(2);remember(it);save();render()},
  sets:(v,d)=>{const it=cur().items[+d.i];it.sets=Math.max(1,Math.min(8,it.sets+ +v));it.done=Math.min(it.done,it.sets);save();render()},
@@ -563,6 +634,7 @@ const A={
  addm:v=>{addM=v;addSheet()},
  addto:v=>{const c=cur();c.items.push(item(v));if(!c.sel.includes(EX[v].m)){c.sel=MORDER.filter(m=>m===EX[v].m||c.sel.includes(m))}closeSheet();save();render()},
  finish:()=>{archive();S.cur=null;REST=null;drawRest();save();render();window.scrollTo(0,0);toast('Đã lưu buổi tập. Nghỉ ngơi nhé!')},
+ ss:()=>{S.ss=!ssOn();save();render();toast(ssOn()?'Đã ghép cặp tập xen kẽ':'Tập lần lượt từng bài')},
  info:v=>infoSheet(v),
  pause:(v,d,el)=>el.classList.toggle('paused'),
  closesheet:(v,d,el,ev)=>{if(ev.target===el)closeSheet()},

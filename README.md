@@ -17,7 +17,8 @@ App chỉ làm một việc: nhắc bạn hôm nay tập bài gì và lần trư
 1. **Phòng tập (làm một lần):** danh sách 125 bài, chia theo nhóm cơ, có ảnh. Bỏ tick những bài phòng tập của bạn không có. Có nút bật/tắt nhanh theo dụng cụ (tạ đòn, tạ đơn, máy cáp, máy chuyên dụng, xà, không dụng cụ).
 2. **Tập:** chọn nhanh Đẩy / Kéo / Chân / Thân trên / Toàn thân, hoặc chạm từng nhóm cơ (Ngực, Lưng, Vai, Tay trước, Tay sau, Đùi trước, Mông · đùi sau, Bắp chân, Bụng). App xếp bài từ những bài bạn có. Không muốn tập nhóm nào thì bỏ chọn, đổi nhóm khác lúc nào cũng được; set đã tập vẫn giữ nguyên.
 3. **Trong buổi tập:** mỗi bài có ảnh, số set × rep, mức tạ lần trước. Chạm ô số để đánh dấu set xong (đồng hồ nghỉ tự chạy). **Đổi bài** khi máy bận hoặc không thích; nếu phòng tập không có bài đó thì bấm "Phòng tập không có bài này". Thêm, bớt bài và set tùy ý.
-4. **Xong buổi:** lưu vào Lịch sử. Lần sau app gợi ý nhóm lâu nhất chưa tập và ưu tiên đúng những bài bạn đã chọn lần trước.
+4. **Tập xen kẽ, khỏi ngồi chờ:** app tự ghép 2 bài không chung nhóm cơ thành cặp A1/A2, ví dụ đẩy ngực + kéo xô, đẩy vai + squat, RDL + bụng. Bài kép tính cả cơ phụ (bench có vai và tay sau, chèo lưng có tay trước), và không ghép hai bài cùng cần tạ đòn. Làm 1 set A1, nghỉ ngắn (khoảng 20–30 giây), sang A2, rồi quay lại A1. Mỗi nhóm cơ vẫn được nghỉ khoảng 80% thời gian bình thường, nên buổi tập ngắn hơn. Đồng hồ nghỉ báo bài kế tiếp, ô set cần làm tiếp có viền xanh. Phòng tập đông thì bấm **Tập lần lượt**.
+5. **Xong buổi:** lưu vào Lịch sử. Lần sau app gợi ý nhóm lâu nhất chưa tập và ưu tiên đúng những bài bạn đã chọn lần trước.
 
 ## Dữ liệu
 
