@@ -1,4 +1,4 @@
-const CACHE = 'lazygym-v8';
+const CACHE = 'lazygym-v9';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

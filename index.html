@@ -153,6 +153,21 @@ h3{font-size:16px;font-weight:700}
 .bullets li{margin-bottom:5px;line-height:1.5}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top,0px));z-index:60;background:var(--invert-bg);color:var(--invert-fg);padding:10px 16px;border-radius:999px;font-weight:700;font-size:13.5px;box-shadow:var(--shadow);max-width:calc(100% - 32px);text-align:center}
 .hist{padding:10px 0;border-top:1px solid var(--line)}
+.seg2{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface2);border-radius:12px;padding:4px;margin-bottom:12px}
+.seg2 button{padding:9px 6px;border-radius:9px;font-weight:700;font-size:13.5px;color:var(--muted)}
+.seg2 button.on{background:var(--surface);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.up{color:var(--good);font-weight:800}.dn{color:var(--bad);font-weight:800}.eq{color:var(--muted);font-weight:800}
+.wrow{width:100%;text-align:left}
+.wr{display:grid;justify-items:end;gap:1px;font-size:12.5px}
+.wr b{font-family:var(--f-display);font-size:17px}
+.wchart{display:block;max-width:100%}
+.wchart text{font-size:10px;fill:var(--muted)}
+.wsum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.wsum div{background:var(--surface2);border-radius:10px;padding:7px 8px;display:grid;gap:1px}
+.wsum span{font-size:11px;color:var(--muted)}
+.wsum b{font-family:var(--f-display);font-size:16px}
+.wline{display:grid;grid-template-columns:1fr auto 76px 52px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}
+.wline span{color:var(--muted)}.wline b{text-align:right}.wline .wd{text-align:right}
 .hist:first-child{border-top:0}
 .credit{font-size:11px;color:var(--muted);margin-top:6px}
 </style>
@@ -599,7 +614,36 @@ function gymList(q){
   }).join('')||'<p class="hint">Không tìm thấy bài nào.</p>';
 }
 
+/* ---- weight history per exercise ---- */
+const num=w=>{const v=parseFloat(String(w??'').replace(',','.'));return isFinite(v)?v:null};
+function exHistory(id){ // oldest first: [{d,w,done}]
+  const out=[];const c=S.cur;
+  S.hist.forEach(h=>{if(c&&h.d===c.d)return;const it=h.items.find(z=>z.id===id);if(it)out.push({d:h.d,w:num(it.w),done:it.done})});
+  if(c){const it=c.items.find(z=>z.id===id);if(it&&it.done>0)out.push({d:c.d,w:num(it.w),done:it.done,live:1})}
+  return out.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+}
+const kgTxt=(id,w)=>w==null||(EX[id].bw&&!w)?'BW':(EX[id].bw?'+':'')+fk(w)+' kg';
+function delta(a,b){if(a==null||b==null)return'';const d=+(b-a).toFixed(2);return d>0?`<span class="up">▲ ${fk(d)}</span>`:d<0?`<span class="dn">▼ ${fk(-d)}</span>`:'<span class="eq">=</span>'}
+function wChart(pts,big){ // pts: weights, oldest first
+  const v=pts.filter(x=>x!=null);if(v.length<2||v.every(x=>!x))return'';
+  const W=big?320:72,H=big?120:26,P=big?14:2;const lo=Math.min(...v),hi=Math.max(...v);const span=hi-lo||1;
+  const xy=pts.map((w,i)=>w==null?null:[P+(W-2*P)*i/(pts.length-1),hi===lo?H/2:P+(H-2*P)*(1-(w-lo)/span)]).filter(Boolean);
+  const d=xy.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');
+  const last=xy[xy.length-1];
+  return `<svg class="wchart" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${big?`<text x="${W-2}" y="10" text-anchor="end">${fk(hi)} kg</text><text x="${W-2}" y="${H-2}" text-anchor="end">${fk(lo)} kg</text>`:''}<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="${big?2.5:2}" stroke-linejoin="round" stroke-linecap="round"/>${big?xy.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="var(--accent)"/>`).join(''):`<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.5" fill="var(--accent)"/>`}</svg>`;
+}
+function histByEx(){
+  const ids=new Set();S.hist.forEach(h=>h.items.forEach(it=>ids.add(it.id)));const c=S.cur;if(c)c.items.forEach(it=>{if(it.done>0)ids.add(it.id)});
+  const rows=[...ids].filter(id=>EX[id]).map(id=>({id,h:exHistory(id)})).filter(r=>r.h.length).sort((a,b)=>a.h[a.h.length-1].d<b.h[b.h.length-1].d?1:-1);
+  if(!rows.length)return `<div class="card hint">Chưa có bài nào. Tập xong một set là bài đó hiện ở đây.</div>`;
+  return `<div class="card">${rows.map(({id,h})=>{const f=h[0],l=h[h.length-1];
+    return `<button class="li wrow" data-a="info" data-v="${id}"><span class="th sm"><img src="img/${id}-t.webp" alt="" loading="lazy"></span><span class="tx"><b>${esc(EX[id].n)}</b><span>${h.length} buổi · ${ago(l.d)}${h.length>1?' · từ '+kgTxt(id,f.w):''}</span></span><span class="wr">${wChart(h.map(x=>x.w))}<b>${kgTxt(id,l.w)}</b>${h.length>1?delta(f.w,l.w):''}</span></button>`}).join('')}</div>`;
+}
 function renderHist(){
+  const tabs=`<div class="seg2">${[['day','Theo buổi'],['ex','Theo bài · tăng tạ']].map(([k,l])=>`<button class="${(UI.hv||'day')===k?'on':''}" data-a="hv" data-v="${k}">${l}</button>`).join('')}</div>`;
+  return tabs+(UI.hv==='ex'?histByEx():histByDay());
+}
+function histByDay(){
   const c=cur();
   const list=(c&&c.items.some(it=>it.done)?[{d:c.d,sel:c.sel,items:c.items.filter(it=>it.done),live:1}]:[]).concat(S.hist.filter(h=>!c||h.d!==c.d));
   if(!list.length)return `<div class="card hint">Chưa có buổi tập nào. Tập xong một set là buổi đó hiện ở đây.</div>`;
@@ -610,15 +654,25 @@ function renderHist(){
 /* ============ sheets ============ */
 function openSheet(html){$('#sheet').innerHTML=`<div class="sheet-wrap" data-a="closesheet"><div class="sheet" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div></div>`}
 function closeSheet(){$('#sheet').innerHTML=''}
+function wHistCard(id,hh){
+  const ws=hh.map(x=>x.w).filter(w=>w!=null);const f=hh[0],l=hh[hh.length-1];const best=ws.length?Math.max(...ws):null;
+  const ups=hh.filter((x,i)=>i&&x.w!=null&&hh[i-1].w!=null&&x.w>hh[i-1].w).length;
+  return `<div class="card stack" id="whist" style="gap:10px;margin-top:12px"><div class="row between"><h3>Lịch sử tăng tạ</h3><span class="small muted">${hh.length} buổi</span></div>
+  ${hh.length>1&&ws.length?`<div class="wsum"><div><span>Lần đầu</span><b>${kgTxt(id,f.w)}</b></div><div><span>Hiện tại</span><b>${kgTxt(id,l.w)}</b></div><div><span>Tăng</span><b>${delta(f.w,l.w)?delta(f.w,l.w)+(f.w!==l.w?' kg':''):'–'}</b></div><div><span>Nặng nhất</span><b>${kgTxt(id,best)}</b></div></div>`:''}
+  ${wChart(hh.map(x=>x.w),true)}
+  ${hh.length>1?`<p class="hint">Tăng tạ ${ups} lần trong ${diffD(f.d,l.d)||0} ngày.</p>`:'<p class="hint">Mới tập 1 buổi. Tập thêm để thấy đường tăng tạ.</p>'}
+  <div>${hh.slice().reverse().map((x,i,a)=>{const prev=a[i+1];return `<div class="wline"><span>${x.live?'Hôm nay':dshort(x.d)}</span><span>${x.done} set</span><b>${kgTxt(id,x.w)}</b><span class="wd">${prev?delta(prev.w,x.w):''}</span></div>`}).join('')}</div></div>`;
+}
 function infoSheet(id){
   const x=EX[id];
-  const hist=[];S.hist.forEach(h=>{const it=h.items.find(z=>z.id===id);if(it&&hist.length<5)hist.push(`${dshort(h.d)}: ${x.bw&&!+it.w?'':fk(it.w)+' kg × '}${it.done} set`)});
+  const hh=exHistory(id);
   openSheet(`<p class="eyebrow">${MU[x.m]} · ${GEAR[x.g]}</p><h2 style="margin:2px 0 10px">${esc(x.n)}</h2>
   <div class="photo" data-a="pause"><img src="img/${id}-0.webp" alt="${esc(x.n)}: bắt đầu"><img class="f1" src="img/${id}-1.webp" alt="${esc(x.n)}: kết thúc"></div>
   <p class="credit">Chạm ảnh để dừng · Ảnh: Free Exercise DB (public domain)</p>
   <div class="card stack" style="gap:8px;margin-top:12px"><h3>Cách làm</h3><ul class="bullets">${x.cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
   ${x.err.length?`<h3 style="color:var(--bad)">Tránh</h3><ul class="bullets">${x.err.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}</div>
-  ${hist.length?`<div class="card" style="margin-top:12px"><h3 style="margin-bottom:6px">Mấy lần gần đây</h3>${hist.map(h=>`<p class="small muted">${esc(h)}</p>`).join('')}</div>`:''}`);
+  ${hh.length?wHistCard(id,hh):''}`);
+  if(UI.toHist){UI.toHist=0;const el=document.getElementById('whist');if(el)el.scrollIntoView({block:'start'})}
 }
 function pickList(ids,act,extra){
   return ids.map(id=>`<div class="li">${thumb(id,'sm')}<button class="tx" data-a="${act}" data-v="${id}" ${extra||''} style="text-align:left"><b>${esc(EX[id].n)}</b><span>${eff(id)>=3?'<b class="star">★ Hiệu quả cao</b> · ':''}${GEAR[EX[id].g]}${S.last[id]&&S.last[id].d?' · tập '+ago(S.last[id].d):''}</span></button></div>`).join('');
@@ -702,7 +756,8 @@ const A={
    if(fresh.filter(it=>!it.done).every(it=>avoid.includes(it.id))){avoid=c.items.filter(it=>!it.done).map(it=>it.id);fresh=build(c.sel,n,keep,avoid)} // tried everything: start the rotation again
    c.tried=avoid;c.items=fresh;c.pairs=[];save();render();toast('Đã đổi sang bộ bài khác')},
  ss:()=>{S.ss=!ssOn();save();render();toast(ssOn()?'Đã ghép cặp tập xen kẽ':'Tập lần lượt từng bài')},
- info:v=>infoSheet(v),
+ info:v=>{if(UI.tab==='hist'&&UI.hv==='ex')UI.toHist=1;infoSheet(v)},
+ hv:v=>{UI.hv=v;render();window.scrollTo(0,0)},
  pause:(v,d,el)=>el.classList.toggle('paused'),
  closesheet:(v,d,el,ev)=>{if(ev.target===el)closeSheet()},
  rest:v=>{if(+v&&REST){REST.end=Math.max(REST.end,Date.now())+ +v*1000;REST.buzzed=0;drawRest()}else{REST=null;drawRest()}},
